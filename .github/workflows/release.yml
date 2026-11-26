@@ -85,7 +85,7 @@ jobs:
         include:
           # Lowest supported interpreter proves the abi3-py39 floor.
           - name: linux-x86_64-py3.9
-            os: ubuntu-latest
+            os: ubuntu-22.04
             artifact: wheels-linux-x86_64
             python: "3.9"
           - name: linux-x86_64-py3.12
