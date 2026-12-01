@@ -7,6 +7,10 @@ All notable changes to CodeAtlas are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Kotlin extractor for `.kt`/`.kts` via `tree-sitter-kotlin-ng` 1.1.0
+  (tree-sitter 0.25 compatible). Extracts classes, interfaces, enums, objects,
+  members, imports, inheritance, and call edges; unblocks the previously
+  deferred Kotlin gap.
 - Criterion benchmark for the end-to-end analysis pipeline over a generated
   200-file Python repository (`crates/core/benches/analysis.rs`, ~7.4 ms on
   the reference machine). Completes the M8-2 hardening item.

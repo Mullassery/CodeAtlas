@@ -1,13 +1,16 @@
-# Queue status — 2026-10-19
+# Queue status — 2026-12-01
 
 This file records what was shipped, what is blocked/failed, and what is rejected for this repository. It complements `AUDIT_FINDINGS.md`.
 
 ## Shipped
 - Java/PHP/C# extractors; architecture diff; PR action; CI import fix (0.7.0).
+- Kotlin extractor for `.kt`/`.kts` via `tree-sitter-kotlin-ng` 1.1.0: classes,
+  interfaces, enums, objects, members, imports, inheritance, and call edges.
 - Incremental whole-repository workflow cache (`codeatlas full --cache`).
 
 ## Blocked / failed
-- Kotlin extractor (grammar incompatible with tree-sitter 0.25).
+- None currently. The old Kotlin blocker was a grammar-version mismatch; the
+  `-ng` grammar uses `tree-sitter-language` and works with tree-sitter 0.25.
 
 ## Pending release verification
 - The release workflow now builds, smoke-tests, and merges Linux/macOS/Windows

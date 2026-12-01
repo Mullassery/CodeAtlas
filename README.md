@@ -21,7 +21,7 @@ reStructuredText. An optional LLM step names and describes components.
   OpenRouter, DeepSeek, LiteLLM, LM Studio). Without a provider, analysis still succeeds with
   deterministic names.
 - Languages: **Python**, **Rust**, **Go**, **JavaScript/TypeScript**, **Java**,
-  **PHP**, and **C#** (tree-sitter).
+  **PHP**, **C#**, and **Kotlin** (`.kt`/`.kts`, tree-sitter).
 
 ## Quick start
 
@@ -118,7 +118,9 @@ Requires Rust (stable) and Python 3.9+ (3.12 recommended), with `maturin` for th
 ## Known issues and deferred work
 
 **Blocked / failed:**
-- Kotlin extractor (grammar incompatible with tree-sitter 0.25); Linux/Windows wheels.
+- None. The Kotlin extractor now ships via `tree-sitter-kotlin-ng` (compatible
+  with tree-sitter 0.25). LSP-grade type resolution remains deferred for all
+  languages.
 
 **Rejected / deferred:**
 - Chat UI; LSP-level resolution now.

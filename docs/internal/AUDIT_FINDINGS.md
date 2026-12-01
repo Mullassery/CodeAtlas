@@ -47,6 +47,7 @@ cargo clippy -p codeatlas-core --all-targets -- -D warnings
   other tree-sitter extractors; it is not LSP-level.
 - Generic types, nested/anonymous classes, method references, and
   `super.method()` calls are not specially resolved.
-- Kotlin remains unsupported (PHP and C# now ship).
+- Kotlin now ships via `tree-sitter-kotlin-ng`; like the other extractors its
+  resolution is heuristic, not LSP-level.
 - The `analysis.json` golden fixture does not yet include a Java file; the new
   pipeline test covers Java separately.

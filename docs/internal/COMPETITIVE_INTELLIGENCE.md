@@ -92,7 +92,7 @@ Scope: CodeAtlas 0.8.2 (Rust core + PyO3 + Python wrapper) against OSS dependenc
 1. **No architecture rule engine.** Evidence: dependency-cruiser "validates [dependencies] against (your own) rules" and reports violations with a failing build; CodeAtlas only offers `diff --fail-on-change` on any change. Hurts platform teams that want "no imports from `ui` into `data`" rather than "nothing may change". Effort: M.
 2. **Resolution fidelity is heuristic, not type-aware.** Evidence: `docs/audit/KNOWN_GAPS.md` G1 says tree-sitter resolution is "deliberately simpler than an LSP pipeline"; `docs/FEATURE_PARITY.md` lists LSP adapters and full cross-file resolution as later. dependency-cruiser and madge resolve tsconfig/webpack aliases; pydeps uses Python import machinery. Hurts monorepos with aliases, virtual dispatch, and generated code. Effort: L.
 3. **Incremental analysis is only a whole-repo cache.** Evidence: README says `--cache` "is a whole-repository workflow cache, not per-file re-analysis"; FEATURE_PARITY defers CLI incremental/partial. Hurts large repositories where a one-file edit currently misses the cache. Effort: M.
-4. **Kotlin and deep language parity remain absent.** Evidence: README lists Kotlin as blocked on tree-sitter grammar compatibility; AUDIT_FINDINGS notes generic types, nested classes, method references, and `super.method()` are unresolved. Hurts Android/Kotlin and type-heavy Java/C# teams comparing against IDE-grade tools. Effort: L.
+4. **Deep language parity is still heuristic.** A basic Kotlin extractor now ships (`tree-sitter-kotlin-ng`); what remains absent across all languages is LSP-level resolution — generic types, nested classes, method references, and `super.method()` calls are not specially resolved. Hurts Android/Kotlin and type-heavy Java/C# teams comparing against IDE-grade tools. Effort: L.
 5. **PyPI distribution is still macOS arm64 plus sdist for the shipped version.** Evidence: README says the release workflow builds manylinux/musllinux/Windows but PyPI 0.7.0 had only macOS arm64 plus sdist; QUEUE_STATUS confirms. Hurts Linux CI adoption where Node-free pip install is the selling point. Effort: S.
 
 ### Where we are differentiated
@@ -108,7 +108,7 @@ Scope: CodeAtlas 0.8.2 (Rust core + PyO3 + Python wrapper) against OSS dependenc
 
 - **Build:** a declarative architecture-rule layer over the existing graph, per-file incremental re-analysis, and a cycle-reporting CLI. These close gaps without changing the analysis model.
 - **Integrate/reuse:** keep Mermaid as a rendering target; borrow rule semantics and JSON report shapes from dependency-cruiser rather than inventing a format; use the existing PR diff action as the gate.
-- **Defer/reject:** LSP-grade resolution and Kotlin stay deferred until a concrete consumer needs them; do not add a chat UI, hosted upload, or default telemetry (already rejected in FEATURE_PARITY).
+- **Defer/reject:** LSP-grade resolution stays deferred until a concrete consumer needs it; Kotlin's basic tree-sitter extractor has shipped, but full Kotlin type resolution is still deferred. Do not add a chat UI, hosted upload, or default telemetry (already rejected in FEATURE_PARITY).
 
 ### Sources
 

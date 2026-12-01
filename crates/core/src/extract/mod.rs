@@ -7,6 +7,7 @@
 pub mod csharp;
 pub mod go;
 pub mod java;
+pub mod kotlin;
 pub mod php;
 pub mod python;
 pub mod rust;
@@ -68,6 +69,7 @@ pub fn extract(language: Language, module: &str, source: &str) -> Result<Extract
         Language::Java => java::extract(module, source),
         Language::Php => php::extract(module, source),
         Language::CSharp => csharp::extract(module, source),
+        Language::Kotlin => kotlin::extract(module, source),
     }
 }
 

@@ -18,6 +18,7 @@ pub enum Language {
     Rust,
     Php,
     CSharp,
+    Kotlin,
 }
 
 impl Language {
@@ -32,6 +33,7 @@ impl Language {
             Language::Rust => "rust",
             Language::Php => "php",
             Language::CSharp => "csharp",
+            Language::Kotlin => "kotlin",
         }
     }
 
@@ -46,6 +48,7 @@ impl Language {
             ".rs" => Some(Language::Rust),
             ".php" => Some(Language::Php),
             ".cs" => Some(Language::CSharp),
+            ".kt" | ".kts" => Some(Language::Kotlin),
             _ => None,
         }
     }
@@ -169,6 +172,8 @@ mod tests {
         assert_eq!(Language::from_suffix(".rs"), Some(Language::Rust));
         assert_eq!(Language::from_suffix(".php"), Some(Language::Php));
         assert_eq!(Language::from_suffix(".cs"), Some(Language::CSharp));
+        assert_eq!(Language::from_suffix(".kt"), Some(Language::Kotlin));
+        assert_eq!(Language::from_suffix(".kts"), Some(Language::Kotlin));
         assert_eq!(Language::from_suffix(".txt"), None);
     }
 
