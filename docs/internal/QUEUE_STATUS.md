@@ -7,6 +7,9 @@ This file records what was shipped, what is blocked/failed, and what is rejected
 - Kotlin extractor for `.kt`/`.kts` via `tree-sitter-kotlin-ng` 1.1.0: classes,
   interfaces, enums, objects, members, imports, inheritance, and call edges.
 - Incremental whole-repository workflow cache (`codeatlas full --cache`).
+- Import-scoped cross-file call resolution; duplicate simple names resolve against
+  the caller's imported module before the unique-name fallback. Full LSP-grade
+  type resolution is still deferred.
 
 ## Blocked / failed
 - None currently. The old Kotlin blocker was a grammar-version mismatch; the

@@ -236,8 +236,19 @@ pub fn analyze(opts: &AnalyzeOptions) -> Result<AnalyzeResult, PipelineError> {
     // Cross-file resolution: unique simple-name match for unresolved calls, and
     // inheritance for base classes defined elsewhere.
     let by_simple = index_by_simple_name(&graph.nodes);
+    let caller_files: BTreeMap<String, String> = graph
+        .nodes
+        .iter()
+        .map(|node| (node.fully_qualified_name.clone(), node.file_path.clone()))
+        .collect();
     for call in &unresolved {
-        if let Some(target) = unique_global_match(&by_simple, &call.callee_simple) {
+        let scoped = caller_files
+            .get(&call.caller)
+            .and_then(|file| imports_by_file.get(file))
+            .and_then(|imports| import_scoped_match(&by_simple, &call.callee_simple, imports));
+        if let Some(target) =
+            scoped.or_else(|| unique_global_match(&by_simple, &call.callee_simple))
+        {
             graph.edges.push(Edge {
                 source: call.caller.clone(),
                 destination: target,
@@ -407,6 +418,32 @@ fn unique_global_match(index: &BTreeMap<String, Vec<String>>, simple: &str) -> O
     }
 }
 
+fn import_scoped_match(
+    index: &BTreeMap<String, Vec<String>>,
+    simple: &str,
+    imports: &[String],
+) -> Option<String> {
+    let mut matches: Vec<&String> = index
+        .get(simple)
+        .map(|qnames| {
+            qnames
+                .iter()
+                .filter(|qname| {
+                    imports
+                        .iter()
+                        .any(|module| qname.starts_with(&format!("{module}.")))
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    matches.sort();
+    matches.dedup();
+    match matches.as_slice() {
+        [only] => Some((*only).clone()),
+        _ => None,
+    }
+}
+
 fn normalize_edges(graph: &mut CallGraph) {
     graph.edges.sort_by(|a, b| {
         (a.source.as_str(), a.destination.as_str())
@@ -566,6 +603,37 @@ mod tests {
         // Fingerprint sidecar covers both files.
         assert!(result.fingerprint.contains_key("app/main.py"));
         assert!(result.fingerprint.contains_key("core/engine.py"));
+    }
+
+    #[test]
+    fn import_scopes_ambiguous_cross_file_calls() {
+        let tmp = TempDir::new();
+        let root = tmp.path();
+        fs::create_dir_all(root.join("app")).unwrap();
+        fs::create_dir_all(root.join("util")).unwrap();
+        fs::create_dir_all(root.join("core")).unwrap();
+        fs::write(root.join("app/main.py"), "def run():\n    return 1\n").unwrap();
+        fs::write(root.join("util/other.py"), "def run():\n    return 2\n").unwrap();
+        fs::write(
+            root.join("core/engine.py"),
+            "from app.main import run\n\ndef start():\n    return run()\n",
+        )
+        .unwrap();
+
+        let opts = AnalyzeOptions {
+            repo_path: root.to_path_buf(),
+            project_name: "demo".into(),
+            depth_cap: 3,
+            ignore_paths: Vec::new(),
+        };
+        let result = analyze(&opts).unwrap();
+        let relations = &result.analysis.components_relations;
+        let target = relations
+            .iter()
+            .flat_map(|r| r.all_edges.iter())
+            .find(|e| e.source == "core/engine.py|core.engine.start")
+            .map(|e| e.target.as_str());
+        assert_eq!(target, Some("app/main.py|app.main.run"));
     }
 
     #[test]

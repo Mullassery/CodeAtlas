@@ -73,7 +73,8 @@ verification results, and remaining gaps — is recorded in
 ## Status & roadmap
 
 The deterministic core is implemented end-to-end (discovery → tree-sitter extraction → cross-file
-resolution → clustering → `analysis.json` → rendering). See `docs/FEATURE_PARITY.md` for what is
+resolution → clustering → `analysis.json` → rendering). Ambiguous cross-file calls are resolved by
+the caller's imports before the unique-simple-name fallback. See `docs/FEATURE_PARITY.md` for what is
 implemented vs. deferred, and `docs/IMPLEMENTATION_ROADMAP.md` for the milestone plan. Documented
 limitations: tree-sitter resolution is intentionally simpler than an LSP pipeline
 (`docs/audit/KNOWN_GAPS.md`) and clustering is a simplified deterministic directory partition.
@@ -119,8 +120,8 @@ Requires Rust (stable) and Python 3.9+ (3.12 recommended), with `maturin` for th
 
 **Blocked / failed:**
 - None. The Kotlin extractor now ships via `tree-sitter-kotlin-ng` (compatible
-  with tree-sitter 0.25). LSP-grade type resolution remains deferred for all
-  languages.
+  with tree-sitter 0.25). Import-scoped call resolution now disambiguates duplicate
+  simple names; full LSP-grade type resolution remains deferred for all languages.
 
 **Rejected / deferred:**
 - Chat UI; LSP-level resolution now.

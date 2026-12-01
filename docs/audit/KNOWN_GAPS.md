@@ -10,8 +10,9 @@ CodeAtlas v1 uses **tree-sitter** directly. This changes:
 - Virtual dispatch, method groups, C# iterators/collection-initializers, Kotlin constructors.
 - Class hierarchy is partial without LSP typeHierarchy.
 **Mitigation:** v1 targets Python/Rust/Go/Java/TS/JS symbol + intra-project call edges (imports +
-direct calls) and class hierarchies via `extends`/`implements`/`impl` syntax. LSP adapters are a P2
-layer for full type resolution.
+direct calls) and class hierarchies via `extends`/`implements`/`impl` syntax. Ambiguous cross-file
+calls are narrowed by the caller's imports before the unique-name fallback; this improves duplicate
+simple-name precision but is not type-aware. LSP adapters are a P2 layer for full type resolution.
 
 ## G2 — Full pipeline requires an LLM upstream
 Upstream aborts (rather than shipping folder-named components) when no provider is configured.

@@ -7,6 +7,8 @@ All notable changes to CodeAtlas are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Import-scoped cross-file call resolution: ambiguous simple names now resolve to
+  a target in the caller's imported module before the unique-name fallback.
 - Kotlin extractor for `.kt`/`.kts` via `tree-sitter-kotlin-ng` 1.1.0
   (tree-sitter 0.25 compatible). Extracts classes, interfaces, enums, objects,
   members, imports, inheritance, and call edges; unblocks the previously
