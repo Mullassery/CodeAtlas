@@ -1,6 +1,6 @@
 # Production Readiness Assessment: CodeAtlas
 
-**Repository:** /Users/georgimullassery/Desktop/Projects/CodeAtlas
+**Repository:** https://github.com/Mullassery/CodeAtlas
 **Assessment Date:** 2026-10-27T06:21:11Z
 **Assessment Type:** Read-only audit (no source code modifications)
 
