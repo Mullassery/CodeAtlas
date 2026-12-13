@@ -13,7 +13,7 @@ import os
 import sys
 from pathlib import Path
 
-from codeatlas_rs import __version__, analyze, analyze_with_call_graph
+from codeatlas_rs import __version__, analyze_with_call_graph
 
 ANALYSIS_FILENAME = "analysis.json"
 FINGERPRINT_FILENAME = "fingerprint.json"
@@ -39,6 +39,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--render", choices=("md", "html", "mdx", "rst"), help="Render docs after analysis"
     )
     full.add_argument(
+        "--paif",
+        action="store_true",
+        help="Also write codeatlas.paif.json (PAIF findings: unanalysed source files, counts)",
+    )
+    full.add_argument(
         "--cache",
         action="store_true",
         help="Skip analysis when repository contents are unchanged (content-addressed cache)",
@@ -52,7 +57,14 @@ def build_parser() -> argparse.ArgumentParser:
     diff = sub.add_parser("diff", help="Compare two analysis.json files")
     diff.add_argument("before", type=str)
     diff.add_argument("after", type=str)
-    diff.add_argument("--format", choices=("text", "md", "json"), default="text")
+    diff.add_argument("--format", choices=("text", "md", "json", "paif"), default="text")
+    diff.add_argument("--output", help="With --format paif: write here instead of stdout")
+    diff.add_argument(
+        "--fail-on",
+        choices=("critical", "high", "medium", "low", "info", "never"),
+        default="never",
+        help="With --format paif: exit 1 when a finding is at least this severe (default: never)",
+    )
     diff.add_argument(
         "--fail-on-change",
         action="store_true",
@@ -95,12 +107,22 @@ def main(argv: list[str] | None = None) -> None:
             after=args.after,
             output_format=args.format,
             fail_on_change=args.fail_on_change,
+            output=args.output,
+            fail_on=args.fail_on,
         )
         return
     run_full(args)
 
 
-def diff_main(*, before: str, after: str, output_format: str, fail_on_change: bool) -> None:
+def diff_main(
+    *,
+    before: str,
+    after: str,
+    output_format: str,
+    fail_on_change: bool,
+    output: str | None = None,
+    fail_on: str = "never",
+) -> None:
     from codeatlas_rs.diff import (
         diff_analyses,
         load_analysis,
@@ -108,10 +130,32 @@ def diff_main(*, before: str, after: str, output_format: str, fail_on_change: bo
         render_text,
     )
 
-    before_analysis = load_analysis(before)
-    after_analysis = load_analysis(after)
+    try:
+        before_analysis = load_analysis(before)
+        after_analysis = load_analysis(after)
+    except (OSError, ValueError, TypeError) as exc:
+        print(f"codeatlas diff: {exc}", file=sys.stderr)
+        raise SystemExit(2) from exc
     result = diff_analyses(before_analysis, after_analysis)
 
+    if output_format == "paif":
+        from codeatlas_rs import paif_report
+        from codeatlas_rs._paif import otel_span
+
+        doc = paif_report.new_document(["codeatlas", "diff", before, after], [before, after])
+        with otel_span("codeatlas.diff", doc):
+            paif_report.add_diff(doc, result, before_analysis, after_analysis)
+        try:
+            doc.write(output)
+        except OSError as exc:
+            print(f"codeatlas diff: {exc}", file=sys.stderr)
+            raise SystemExit(2) from exc
+        code = paif_report.exit_code(doc, fail_on)
+        if fail_on_change and result.has_changes:
+            code = 1
+        if code:
+            raise SystemExit(code)
+        return
     if output_format == "json":
         print(json.dumps(result.to_dict(), indent=2))
     elif output_format == "md":
@@ -174,9 +218,25 @@ def run_full(args: argparse.Namespace) -> None:
         cache.store(CacheEntry(cache_key, analysis_json, fingerprint_json, file_coverage_json))
 
     print(f"Analysis written to {output_dir / ANALYSIS_FILENAME}")
+    if args.paif:
+        _write_full_paif(args, output_dir, analysis, json.loads(file_coverage_json))
 
     if args.render:
         render_main(_analysis=str(output_dir / ANALYSIS_FILENAME), _format=args.render)
+
+
+def _write_full_paif(args: argparse.Namespace, output_dir: Path, analysis: dict, coverage: dict) -> None:
+    from codeatlas_rs import paif_report
+
+    doc = paif_report.new_document(["codeatlas", *sys.argv[1:]], [])
+    doc.scope["key"] = analysis.get("metadata", {}).get("source_tree_hash")
+    paif_report.add_analysis(doc, analysis, coverage)
+    path = output_dir / "codeatlas.paif.json"
+    try:
+        doc.write(str(path))
+    except OSError as exc:
+        raise SystemExit(f"codeatlas: {exc}") from exc
+    print(f"PAIF findings written to {path}")
 
 
 def _maybe_enrich(analysis: dict) -> None:

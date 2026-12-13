@@ -106,9 +106,18 @@ def diff_analyses(before: dict[str, Any], after: dict[str, Any]) -> AnalysisDiff
 
 
 def load_analysis(path: str) -> dict[str, Any]:
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
-    if not isinstance(data, dict):
-        raise TypeError("analysis must be a JSON object")
+    """Read an ``analysis.json``; errors name the file and say what to do."""
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except FileNotFoundError as exc:
+        raise ValueError(
+            f"{path}: no such file. Create it with `codeatlas full --local <repo>` "
+            "(it is written to <repo>/.codeatlas/analysis.json)"
+        ) from exc
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{path}: not valid JSON ({exc})") from exc
+    if not isinstance(data, dict) or "methods_index" not in data:
+        raise TypeError(f"{path}: not a CodeAtlas analysis.json (no methods_index)")
     return data
 
 

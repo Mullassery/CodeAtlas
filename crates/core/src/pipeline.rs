@@ -5,7 +5,7 @@
 //! produces the `analysis.json` model and the fingerprint sidecar.
 
 use std::collections::BTreeMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use crate::analysis::{
     method_key, AnalysisMetadata, Component, FileCoverageReport, FileCoverageSummary, FileEntry,
@@ -14,7 +14,7 @@ use crate::analysis::{
 use crate::clustering::cluster;
 use crate::discovery::{discover_all_files, discover_source_files};
 use crate::extract::{self, UnresolvedCall};
-use crate::fingerprint::{fingerprint, tree_hash};
+use crate::fingerprint::{fingerprint, sha256_hex16, tree_hash};
 use crate::model::{CallGraph, Edge, Node, NodeType, ReferenceEdge, ReferenceEdgeKind};
 
 /// Map of repo-relative path -> file entry.
@@ -294,7 +294,7 @@ pub fn analyze(opts: &AnalyzeOptions) -> Result<AnalyzeResult, PipelineError> {
         &opts.project_name,
     );
 
-    let (files, methods_index) = build_indexes(&graph, &file_hashes);
+    let (files, methods_index) = build_indexes(&graph, &file_hashes, &opts.repo_path);
     let qname_to_key: BTreeMap<String, String> = methods_index
         .iter()
         .map(|(key, entry)| (entry.qualified_name.clone(), key.clone()))
@@ -460,10 +460,38 @@ fn normalize_edges(graph: &mut CallGraph) {
     graph.reference_edges.dedup();
 }
 
+/// SHA-256 (16 hex) of a symbol's own source lines, so `codeatlas diff` sees a
+/// changed body even when the symbol keeps its line range. Empty when the
+/// file cannot be read or the range is outside it.
+fn method_hash(
+    sources: &mut BTreeMap<String, Option<Vec<String>>>,
+    root: &Path,
+    rel_path: &str,
+    start: usize,
+    end: usize,
+) -> String {
+    let lines = sources.entry(rel_path.to_string()).or_insert_with(|| {
+        std::fs::read(root.join(rel_path)).ok().map(|bytes| {
+            String::from_utf8_lossy(&bytes)
+                .lines()
+                .map(str::to_string)
+                .collect()
+        })
+    });
+    match lines {
+        Some(lines) if start >= 1 && start <= end && end <= lines.len() => {
+            sha256_hex16(lines[start - 1..end].join("\n").as_bytes())
+        }
+        _ => String::new(),
+    }
+}
+
 fn build_indexes(
     graph: &CallGraph,
     file_hashes: &BTreeMap<String, String>,
+    root: &Path,
 ) -> (FileIndex, MethodIndex) {
+    let mut sources: BTreeMap<String, Option<Vec<String>>> = BTreeMap::new();
     let mut files: BTreeMap<String, FileEntry> = BTreeMap::new();
     let mut methods_index: BTreeMap<String, MethodIndexEntry> = BTreeMap::new();
 
@@ -493,7 +521,13 @@ fn build_indexes(
                 start_line: node.line_start,
                 end_line: node.line_end,
                 node_type: node.node_type.as_str().to_string(),
-                content_hash: String::new(),
+                content_hash: method_hash(
+                    &mut sources,
+                    root,
+                    &node.file_path,
+                    node.line_start,
+                    node.line_end,
+                ),
             },
         );
         files
@@ -603,6 +637,31 @@ mod tests {
         // Fingerprint sidecar covers both files.
         assert!(result.fingerprint.contains_key("app/main.py"));
         assert!(result.fingerprint.contains_key("core/engine.py"));
+    }
+
+    #[test]
+    fn method_hash_changes_with_the_body_not_the_line_range() {
+        let tmp = TempDir::new();
+        let root = tmp.path();
+        let opts = AnalyzeOptions {
+            repo_path: root.to_path_buf(),
+            project_name: "demo".into(),
+            depth_cap: 3,
+            ignore_paths: Vec::new(),
+        };
+        let key = "main.py|main.run";
+        fs::write(root.join("main.py"), "def run():\n    return 1\n").unwrap();
+        let before = analyze(&opts).unwrap().analysis.methods_index[key].clone();
+        // Same line range, different body.
+        fs::write(root.join("main.py"), "def run():\n    return 2\n").unwrap();
+        let after = analyze(&opts).unwrap().analysis.methods_index[key].clone();
+
+        assert_eq!(before.content_hash.len(), 16);
+        assert_eq!(
+            (before.start_line, before.end_line),
+            (after.start_line, after.end_line)
+        );
+        assert_ne!(before.content_hash, after.content_hash);
     }
 
     #[test]
