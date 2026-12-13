@@ -139,7 +139,7 @@ def add_analysis(doc: PaifDocument, analysis: Mapping[str, Any], coverage: Mappi
         doc.add(
             "ATLAS.COVERAGE.NOT_ANALYZED",
             "info",
-            "test_coverage",
+            CATEGORY,
             f"file:{path}",
             f"{path} is source code but is not in the architecture map ({reason}); "
             "changes there are invisible to codeatlas diff",
