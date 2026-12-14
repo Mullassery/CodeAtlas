@@ -9,6 +9,11 @@ All notable changes to CodeAtlas are documented here. The format follows
 ## [0.9.0] - 2026-12-14
 
 ### Added
+- `codeatlas family [--json] [--inbox DIR] [--no-probe]`: which tools of the Data Pipeline
+  Reliability & Quality family are installed (versions, what each covers, and any found on
+  `PATH` that cannot run), which pipeline phases none of them covers, and each tool's newest
+  report in the findings inbox. Every PAIF report carries the same view under
+  `provenance.family` (`PAIF_FAMILY=0` leaves it out).
 - `codeatlas diff --format paif [--output] [--fail-on]`: one finding per architecture change
   (`ATLAS.COMPONENT.*`, `ATLAS.COUPLING.*`, `ATLAS.SYMBOL.*`); symbols are `part_of file:<path>`.
 - `codeatlas full --paif` writes `codeatlas.paif.json`: source files missing from the map

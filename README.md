@@ -128,6 +128,29 @@ Requires Rust (stable) and Python 3.9+ (3.12 recommended), with `maturin` for th
 
 Full shipped/blocked/rejected detail: [`docs/internal/QUEUE_STATUS.md`](docs/internal/QUEUE_STATUS.md).
 
+## Which family tools are here: `codeatlas family`
+
+CodeAtlas is one of the 16 tools of the Data Pipeline Reliability & Quality family, which hand
+findings to each other as PAIF 1.0 files ([who owns what](https://github.com/Mullassery/PyTaskWireCheck/blob/main/docs/family/ownership.md)).
+`codeatlas family` shows, from what is on this machine:
+
+- which of the other tools are installed (in this Python environment, or on `PATH`), their
+  versions and what each one covers; a tool found on `PATH` that cannot run is reported as
+  broken, with the reason;
+- which pipeline phases none of the installed tools covers, and which tool would;
+- each tool's newest report in the findings inbox (`PAIF_OUTPUT_DIR`, or `--inbox DIR`):
+  when it ran, which command, and how many findings of each severity.
+
+```bash
+codeatlas family              # readable report
+codeatlas family --json       # family-report/1 JSON
+codeatlas family --no-probe   # do not run '<tool> --version' on the tools found
+```
+
+It exits 0, or 2 when `--inbox` names a directory that does not exist. Every PAIF report CodeAtlas writes carries the
+same view, without running anything, under `provenance.family`; `PAIF_FAMILY=0` leaves it
+out.
+
 ## License
 
 MIT. See `LICENSE` and `NOTICE`.

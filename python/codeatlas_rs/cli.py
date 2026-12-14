@@ -13,7 +13,7 @@ import os
 import sys
 from pathlib import Path
 
-from codeatlas_rs import __version__, analyze_with_call_graph
+from codeatlas_rs import __version__, _family, analyze_with_call_graph
 
 ANALYSIS_FILENAME = "analysis.json"
 FINGERPRINT_FILENAME = "fingerprint.json"
@@ -86,11 +86,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     query.add_argument("--format", choices=("text", "json"), default="text")
 
+    family_parser = sub.add_parser("family", help=_family.HELP)
+    _family.configure_parser(family_parser)
+
     return parser
 
 
-def main(argv: list[str] | None = None) -> None:
+def main(argv: list[str] | None = None) -> int | None:
     args = build_parser().parse_args(argv)
+    if args.command == "family":
+        return _family.run_args(args, "CodeAtlas")
     if args.command == "render":
         render_main(
             _analysis=args.analysis_path, _format=args.format, _output_dir=args.output_dir
