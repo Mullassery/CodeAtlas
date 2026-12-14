@@ -6,7 +6,13 @@ All notable changes to CodeAtlas are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-14
+
 ### Added
+- `codeatlas diff --format paif [--output] [--fail-on]`: one finding per architecture change
+  (`ATLAS.COMPONENT.*`, `ATLAS.COUPLING.*`, `ATLAS.SYMBOL.*`); symbols are `part_of file:<path>`.
+- `codeatlas full --paif` writes `codeatlas.paif.json`: source files missing from the map
+  (`ATLAS.COVERAGE.NOT_ANALYZED`) and file, symbol and component counts. Part of the Data Pipeline Reliability & Quality family: findings are written as PAIF 1.0, the family's shared format, and with `PAIF_OUTPUT_DIR` set a copy goes to the family's inbox, where PyTaskWireCheck merges them.
 - Import-scoped cross-file call resolution: ambiguous simple names now resolve to
   a target in the caller's imported module before the unique-name fallback.
 - Kotlin extractor for `.kt`/`.kts` via `tree-sitter-kotlin-ng` 1.1.0
@@ -36,6 +42,9 @@ All notable changes to CodeAtlas are documented here. The format follows
 - Python query helpers in `codeatlas_rs.query`.
 
 ### Fixed
+- `methods_index` `content_hash` was always empty, so `diff` missed every change that kept a
+  method's line range. It is now the SHA-256 of the method's lines.
+- Unreadable or wrong input to `diff` exits 2 and says how to create an `analysis.json`.
 - manylinux wheels imported with `undefined symbol: le16toh`. tree-sitter's C
   code needs glibc's `le16toh`/`be16toh` macros, which glibc 2.17 (the
   manylinux2014 toolchain) hides under `-std=c11` unless a feature-test macro
