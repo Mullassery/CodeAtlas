@@ -1,10 +1,19 @@
 # CodeAtlas
 
-[![CI](../CodeAtlas/actions/workflows/ci.yml/badge.svg)](../CodeAtlas/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/codeatlas-rs.svg)](https://pypi.org/project/codeatlas-rs/)
-[![Python](https://img.shields.io/pypi/pyversions/codeatlas-rs.svg)](https://pypi.org/project/codeatlas-rs/)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
+<!-- badges:start -->
+[![PyPI Version](https://img.shields.io/pypi/v/codeatlas-rs?logo=pypi&logoColor=white)](https://pypi.org/project/codeatlas-rs/)
+[![PyPI Downloads](https://img.shields.io/pypi/dm/codeatlas-rs?label=downloads%2Fmonth&logo=pypi&logoColor=white)](https://pypistats.org/packages/codeatlas-rs)
+[![Python Versions](https://img.shields.io/badge/python-3.9%2B-blue?logo=python&logoColor=white)](https://pypi.org/project/codeatlas-rs/)
+[![License](https://img.shields.io/github/license/Mullassery/CodeAtlas)](https://github.com/Mullassery/CodeAtlas/blob/main/LICENSE)
+
+[![CI](https://github.com/Mullassery/CodeAtlas/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Mullassery/CodeAtlas/actions/workflows/ci.yml)
 [![Rust](https://img.shields.io/badge/rust-stable-orange.svg)](https://www.rust-lang.org/)
+
+[![GitHub Stars](https://img.shields.io/github/stars/Mullassery/CodeAtlas?style=social)](https://github.com/Mullassery/CodeAtlas/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/Mullassery/CodeAtlas?style=social)](https://github.com/Mullassery/CodeAtlas/forks)
+[![Last Commit](https://img.shields.io/github/last-commit/Mullassery/CodeAtlas)](https://github.com/Mullassery/CodeAtlas/commits/main)
+[![Open Issues](https://img.shields.io/github/issues/Mullassery/CodeAtlas)](https://github.com/Mullassery/CodeAtlas/issues)
+<!-- badges:end -->
 
 Rust-native architecture maps for codebases. CodeAtlas scans a repository, extracts symbols and
 relationships with deterministic static analysis (tree-sitter), groups code into components, and
