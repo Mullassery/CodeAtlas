@@ -88,6 +88,20 @@ implemented vs. deferred, and `docs/IMPLEMENTATION_ROADMAP.md` for the milestone
 limitations: tree-sitter resolution is intentionally simpler than an LSP pipeline
 (`docs/audit/KNOWN_GAPS.md`) and clustering is a simplified deterministic directory partition.
 
+## What is tested
+
+**Well**: automated tests run the real code, including failures, against the real database or service it needs. **Partly**: only some paths are tested, or a local stand-in replaces the outside service. **No**: no automated test runs it. Try anything not marked **Well** with your own setup before you rely on it.
+
+| Area | Tested | How | Not tested |
+|---|---|---|---|
+| Reading code and building the map | **Well** | 48 Rust tests, and small sample projects | Very large repositories |
+| Markdown and HTML output, cache | **Well** | Python tests | No known gap |
+| Pull request comparison, queries | **Partly** | Python tests | Large real pull requests |
+| Names and descriptions by a language model | **Partly** | Stand-ins | A real provider |
+| RST output | **No** | No test | No known gap |
+
+Last checked: 2026-12-23.
+
 ## Bundle into any repository
 
 `codeatlas-bundle` versions the architecture map inside a repository: it runs the analysis, renders
