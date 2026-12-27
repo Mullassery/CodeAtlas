@@ -33,7 +33,7 @@
 ### Medium-term (30-90 days)
 | Item | Priority | Effort | Impact | Description |
 |---|---|---|---|---|
-| Language support expansion | P0 | L | High | Support more languages/frameworks |
+| Language support expansion | P0 | L | High | Support more languages/frameworks (PHP, C# and Kotlin have shipped) |
 | IDE integrations | P1 | L | High | VSCode extension, LSP server |
 | Graph visualization | P1 | M | High | Interactive codebase maps |
 | Incremental indexing | P1 | M | High | Faster updates on large repos |
