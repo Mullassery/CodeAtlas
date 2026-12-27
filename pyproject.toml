@@ -9,7 +9,7 @@ description = "Rust-native architecture maps for codebases"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
-authors = [{ name = "Mullassery" }]
+authors = [{ name = "Georgi Mammen Mullassery", email = "mullassery@gmail.com" }]
 keywords = ["architecture", "diagrams", "static-analysis", "code-visualization", "rust"]
 classifiers = [
   "Development Status :: 3 - Alpha",
@@ -17,6 +17,11 @@ classifiers = [
   "Programming Language :: Python",
   "Topic :: Software Development :: Documentation",
 ]
+
+[project.urls]
+Homepage = "https://github.com/Mullassery/CodeAtlas"
+Repository = "https://github.com/Mullassery/CodeAtlas"
+Issues = "https://github.com/Mullassery/CodeAtlas/issues"
 
 [project.scripts]
 codeatlas = "codeatlas_rs.cli:main"
