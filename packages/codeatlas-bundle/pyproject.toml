@@ -4,12 +4,12 @@ build-backend = "hatchling.build"
 
 [project]
 name = "codeatlas-bundle"
-version = "0.1.0"
+version = "0.1.1"
 description = "Bundle CodeAtlas architecture maps into any repository"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
-authors = [{ name = "Mullassery" }]
+authors = [{ name = "Georgi Mammen Mullassery", email = "mullassery@gmail.com" }]
 keywords = ["architecture", "diagrams", "static-analysis", "documentation"]
 classifiers = [
   "Development Status :: 3 - Alpha",
@@ -17,6 +17,11 @@ classifiers = [
   "Topic :: Software Development :: Documentation",
 ]
 dependencies = ["codeatlas-rs>=0.1.0"]
+
+[project.urls]
+Homepage = "https://github.com/Mullassery/CodeAtlas"
+Repository = "https://github.com/Mullassery/CodeAtlas"
+Issues = "https://github.com/Mullassery/CodeAtlas/issues"
 
 [project.scripts]
 codeatlas-bundle = "codeatlas_bundle.cli:main"
