@@ -158,6 +158,10 @@ pub struct FileCoverageReport {
     pub generated_at: String,
     pub analyzed_files: Vec<String>,
     pub not_analyzed_files: Vec<NotAnalyzedFile>,
+    /// Analyzed files with syntax tree-sitter could not read: some of their
+    /// symbols may be missing from the map.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub partially_parsed_files: Vec<String>,
     /// Per-file imports: map of repo-relative path -> imported dotted module
     /// names (deduplicated, sorted). Enables structural dependency checks.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]

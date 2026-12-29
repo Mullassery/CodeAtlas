@@ -69,7 +69,7 @@ Each requirement is tagged `[core delivered by Rust]` / `[wrapper]` and carries 
 - R7.2 Overview doc + per-expanded-component docs; render manifest prevents clobbering unowned files.
 
 ### R8 — Errors, exit codes, resource limits [core + wrapper]
-- R8.1 Structured errors; exit codes `0/1/2/3` compatible with upstream (auth=2, quota=3).
+- R8.1 Structured errors; exit codes `0` pass, `1` policy violation, `2` no verdict (auth and quota errors are `2`).
 - R8.2 No execution of analyzed repo code; bounded file sizes/URLs; atomic writes.
 
 ## 3. Non-functional requirements

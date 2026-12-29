@@ -3,11 +3,20 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 
 from codeatlas_bundle import __version__
 from codeatlas_bundle.bundle import bundle, check, detect_repo_root
 from codeatlas_bundle.config import init_config, load_config
+
+
+# The CI exit-code contract shared by the family's gate tools: 0 the bundle is
+# current, 1 it is stale, 2 no verdict (see the CodeAtlas README).
+EXIT_PASS = 0
+EXIT_VIOLATION = 1
+EXIT_ERROR = 2
+EXIT_INTERRUPTED = 130
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -39,11 +48,23 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    if args.command == "init":
-        return _cmd_init(args)
-    if args.command == "check":
-        return _cmd_check(args)
-    return _cmd_build(args)
+    command = {"init": _cmd_init, "check": _cmd_check}.get(args.command, _cmd_build)
+    try:
+        if not os.path.isdir(args.repo):
+            raise NotADirectoryError(f"not a directory: {args.repo}")
+        code = command(args)
+        sys.stdout.flush()
+        return code
+    except KeyboardInterrupt:
+        print("codeatlas-bundle: interrupted", file=sys.stderr)
+        return EXIT_INTERRUPTED
+    except BrokenPipeError:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return EXIT_ERROR
+    except BaseException as exc:  # a Rust panic is not an Exception
+        # Uncaught, Python would exit 1, which means "the bundle is stale".
+        print(f"codeatlas-bundle: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return EXIT_ERROR
 
 
 def _cmd_init(args: argparse.Namespace) -> int:
@@ -60,7 +81,7 @@ def _cmd_init(args: argparse.Namespace) -> int:
         )
     except (FileExistsError, ValueError) as exc:
         print(f"codeatlas-bundle: {exc}", file=sys.stderr)
-        return 1
+        return EXIT_ERROR
     print(f"Wrote {path}")
     print("Next: codeatlas-bundle build --commit")
     return 0
@@ -86,7 +107,7 @@ def _cmd_check(args: argparse.Namespace) -> int:
     print("codeatlas-bundle: bundle is stale; run `codeatlas-bundle build`:")
     for rel in changed:
         print(f"  - {rel}")
-    return 1
+    return EXIT_VIOLATION
 
 
 if __name__ == "__main__":

@@ -6,6 +6,23 @@ All notable changes to CodeAtlas are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `codeatlas full --strict`: exit `2` when a file was only partly parsed or skipped for size.
+  Without it these files are listed as a warning on stderr. `file_coverage.json` lists partly
+  parsed files.
+
+### Changed
+- **Breaking:** exit codes match the other gate tools: `0` pass, `1` policy violation, `2` no
+  verdict, `130` interrupted. Errors that used to exit `1`, and the language-model quota error
+  that used to exit `3`, now exit `2`. So does a `query` that matches nothing.
+- **Breaking:** `diff --fail-on` or `--output` without `--format paif` is an error. They were
+  ignored before.
+- `codeatlas-bundle check` exits `1` only for a stale bundle and `2` when it could not check.
+
+### Fixed
+- A source file that cannot be read is an error; it was left out of the map without a word.
+- `full` writes its PAIF report when the result comes from the cache.
+
 ## [0.9.0] - 2026-12-14
 
 ### Added

@@ -44,7 +44,7 @@ pub fn extract<'a>(module: &'a str, source: &'a str) -> Result<ExtractedFile, su
         by_simple_name: BTreeMap::new(),
         types: BTreeMap::new(),
         known: BTreeSet::new(),
-        out: ExtractedFile::default(),
+        out: ExtractedFile::parsed(root),
     };
 
     let mut parents: Vec<Parent> = Vec::new();

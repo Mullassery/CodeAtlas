@@ -65,7 +65,8 @@ jobs:
 ```
 
 To gate a pull request instead of committing, use `codeatlas-bundle check`,
-which exits non-zero when the committed bundle is stale.
+which exits `0` when the committed bundle is current, `1` when it is stale, and `2` when it could
+not be checked (for example a broken `codeatlas.json`).
 
 ## Python API
 

@@ -45,6 +45,18 @@ pub struct ExtractedFile {
     pub class_bases: Vec<(String, String)>,
     /// Calls unresolved within the file, for cross-file resolution.
     pub unresolved_calls: Vec<UnresolvedCall>,
+    /// Tree-sitter hit syntax it could not read, so symbols may be missing.
+    pub partial: bool,
+}
+
+impl ExtractedFile {
+    /// An empty result for the tree under `root`, noting whether it is whole.
+    fn parsed(root: tree_sitter::Node) -> Self {
+        Self {
+            partial: root.has_error(),
+            ..Self::default()
+        }
+    }
 }
 
 #[derive(Debug, thiserror::Error)]

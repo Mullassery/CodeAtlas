@@ -91,7 +91,7 @@ fn run<'a>(module: &'a str, source: &'a str, tree: &Tree) -> Result<ExtractedFil
         classes: BTreeMap::new(),
         known: BTreeSet::new(),
         class_bases: Vec::new(),
-        out: ExtractedFile::default(),
+        out: ExtractedFile::parsed(root),
     };
     let src = source.as_bytes();
 

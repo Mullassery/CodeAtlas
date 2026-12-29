@@ -7,6 +7,7 @@ exposes them from ``.codeatlas/call_graph.json`` without re-running analysis.
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -85,18 +86,18 @@ def query_main(
     *,
     direction: str = "both",
     output_format: str = "text",
-) -> None:
-    """CLI entry point for ``codeatlas query``."""
+) -> int:
+    """CLI entry point for ``codeatlas query``: 0, or 2 when nothing matches."""
     call_graph = load_call_graph(path)
     result = describe(call_graph, symbol, direction=direction)
 
     if output_format == "json":
         print(json.dumps(result, indent=2))
-        return
+        return 0 if result["symbols"] else 2
 
     if not result["symbols"]:
-        print(f"No symbol matching {symbol!r}")
-        return
+        print(f"No symbol matching {symbol!r}", file=sys.stderr)
+        return 2
 
     for node in result["symbols"]:
         print(
@@ -113,3 +114,4 @@ def query_main(
             line = _first_line(edge)
             suffix = f" (line {line})" if line else ""
             print(f"  {other}{suffix}")
+    return 0
