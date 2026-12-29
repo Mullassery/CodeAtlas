@@ -163,6 +163,8 @@ pub struct AnalyzeResult {
 pub enum PipelineError {
     #[error("no source files found in repository")]
     NoSourceFiles,
+    #[error("cannot read {0}: {1}")]
+    Read(String, std::io::Error),
     #[error("extraction failed for {0}: {1}")]
     Extract(String, extract::Error),
 }
@@ -194,12 +196,18 @@ pub fn analyze(opts: &AnalyzeOptions) -> Result<AnalyzeResult, PipelineError> {
     let mut class_bases: Vec<(String, String)> = Vec::new();
     let mut unresolved: Vec<UnresolvedCall> = Vec::new();
     let mut analyzed_files: Vec<String> = Vec::new();
+    let mut partially_parsed_files: Vec<String> = Vec::new();
+    let mut too_large: std::collections::BTreeSet<&str> = Default::default();
     let mut imports_by_file: BTreeMap<String, Vec<String>> = BTreeMap::new();
 
     for file in &source_files {
         let module = extract::module_path(&file.rel_path);
-        let bytes = std::fs::read(opts.repo_path.join(&file.rel_path)).unwrap_or_default();
+        // Read as empty, an unreadable file would look like one whose symbols
+        // were all removed.
+        let bytes = std::fs::read(opts.repo_path.join(&file.rel_path))
+            .map_err(|e| PipelineError::Read(file.rel_path.clone(), e))?;
         if bytes.len() > MAX_FILE_BYTES {
+            too_large.insert(&file.rel_path);
             continue;
         }
         let source = String::from_utf8_lossy(&bytes);
@@ -210,6 +218,9 @@ pub fn analyze(opts: &AnalyzeOptions) -> Result<AnalyzeResult, PipelineError> {
         };
 
         analyzed_files.push(file.rel_path.clone());
+        if extracted.partial {
+            partially_parsed_files.push(file.rel_path.clone());
+        }
         for import in &extracted.imports {
             imports_by_file
                 .entry(file.rel_path.clone())
@@ -317,7 +328,9 @@ pub fn analyze(opts: &AnalyzeOptions) -> Result<AnalyzeResult, PipelineError> {
         .iter()
         .filter(|f| !analyzed_set.contains(f.as_str()))
         .map(|f| {
-            let reason = if source_set.contains(f.as_str()) {
+            let reason = if too_large.contains(f.as_str()) {
+                "too_large"
+            } else if source_set.contains(f.as_str()) {
                 "unsupported_language"
             } else {
                 "other"
@@ -345,6 +358,7 @@ pub fn analyze(opts: &AnalyzeOptions) -> Result<AnalyzeResult, PipelineError> {
         generated_at: generated_at.clone(),
         analyzed_files: analyzed_files.clone(),
         not_analyzed_files,
+        partially_parsed_files,
         imports: imports_by_file,
         summary: summary.clone(),
     };

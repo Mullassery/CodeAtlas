@@ -20,7 +20,7 @@ classifiers = [
 
 [project.scripts]
 codeatlas = "codeatlas_rs.cli:main"
-codeatlas-render = "codeatlas_rs.cli:render_main"
+codeatlas-render = "codeatlas_rs.cli:render_entry"
 
 [tool.maturin]
 module-name = "codeatlas_rs._core"

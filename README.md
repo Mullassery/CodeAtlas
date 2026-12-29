@@ -20,6 +20,27 @@ relationships with deterministic static analysis (tree-sitter), groups code into
 documents the architecture as `analysis.json`, Markdown/Mermaid, HTML (Cytoscape), MDX, or
 reStructuredText. An optional LLM step names and describes components.
 
+## CI Exit Codes & Failure Modes
+
+`PyDependencyCheck`, `PyTaskWireCheck`, `CodeAtlas` and `PyBeamGuard` use the same exit codes:
+
+| Code | Meaning | In CI |
+| --- | --- | --- |
+| `0` | **Pass**: the check covered all its inputs and nothing reached the threshold | Continue |
+| `1` | **Policy violation**: the check covered all its inputs and a finding reached the threshold | Fix the finding |
+| `2` | **No verdict**: bad flag or config, missing or unreadable input, parse error, failed lookup, or crash | Fix the run |
+| `130` | Interrupted (`Ctrl-C`) | Run again |
+
+- `2` wins over `1`: if part of the input could not be checked, the result is `2` even when there are findings.
+- Settings that relax the threshold, such as `--fail-on never`, turn off `1`, never `2`.
+- An input you name but that is missing is an error. It is not treated as empty.
+
+In CodeAtlas:
+
+- **`1`**: `diff --fail-on-change` or `diff --fail-on` found a change that matters, or `codeatlas-bundle check` found a stale bundle.
+- **`2`**: a missing or invalid `analysis.json`, an unreadable source file, a `query` that matches nothing, or a language-model login or quota error (quota used to exit `3`).
+- **Can still be `0`**: `full` warns on stderr about files it could only partly parse, or skipped for size, and carries on. Add `--strict` to make those exit `2`.
+
 ## What works today
 
 - `codeatlas full --local <repo>` produces `.codeatlas/analysis.json` + `fingerprint.json`
@@ -97,10 +118,11 @@ limitations: tree-sitter resolution is intentionally simpler than an LSP pipelin
 | Reading code and building the map | **Well** | 48 Rust tests, and small sample projects | Very large repositories |
 | Markdown and HTML output, cache | **Well** | Python tests | No known gap |
 | Pull request comparison, queries | **Partly** | Python tests | Large real pull requests |
+| CI exit codes | **Well** | Tests run the command on missing, broken and unreadable input | Windows |
 | Names and descriptions by a language model | **Partly** | Stand-ins | A real provider |
 | RST output | **No** | No test | No known gap |
 
-Last checked: 2026-12-23.
+Last checked: 2026-12-29.
 
 ## Bundle into any repository
 

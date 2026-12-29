@@ -44,7 +44,7 @@ pub fn extract<'a>(module: &'a str, source: &'a str) -> Result<ExtractedFile, su
         types: BTreeMap::new(),
         class_bases: Vec::new(),
         known: BTreeSet::new(),
-        out: ExtractedFile::default(),
+        out: ExtractedFile::parsed(root),
     };
 
     collect_definitions(root, bytes, &mut ctx);

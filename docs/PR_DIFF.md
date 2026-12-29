@@ -26,8 +26,13 @@ jobs:
           fail-on-change: "true"
 ```
 
+Exit codes: `0` no change that matters, `1` a change at the limit you set, `2` the maps could
+not be compared. See [CI Exit Codes & Failure Modes](../README.md#ci-exit-codes--failure-modes).
+
 Notes:
 
+- The action pins `codeatlas-rs` 0.5.1, which is older than these exit codes. There, an error can
+  also exit `1`.
 - The action installs `codeatlas-rs` from PyPI; it does not build the Rust
   extension from source.
 - `fail-on-change: "true"` is strict: any component, relation, or method

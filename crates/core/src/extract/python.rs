@@ -46,7 +46,7 @@ pub fn extract<'a>(module: &'a str, source: &'a str) -> Result<ExtractedFile, su
         classes: std::collections::BTreeMap::new(),
         known: std::collections::BTreeSet::new(),
         class_bases: Vec::new(),
-        out: ExtractedFile::default(),
+        out: ExtractedFile::parsed(root),
     };
 
     // First pass: collect definitions into indexes.

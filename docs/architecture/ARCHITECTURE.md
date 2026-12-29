@@ -84,7 +84,7 @@ Deterministic output is a hard requirement; everything above is pure and orderin
 - **Optional semantic enrichment:** if a provider is configured, name/describe components and
   relations and set `key_entities`; otherwise fall back to deterministic names (ADR-0006).
 - Render markdown/html/mdx/rst and maintain the render manifest.
-- Map Rust errors to exit codes (0/1/2/3).
+- Map Rust errors to exit codes (0 pass, 1 policy violation, 2 no verdict).
 
 ## 6. Cross-cutting concerns
 
